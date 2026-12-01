@@ -50,6 +50,18 @@
   {{- end }}
 
   <article class="prose post-body">
+    {{- /* Updates that change facts ("notice: true" in front matter) are shown before the text, so readers see them first. */}}
+    {{- $notices := where (.Params.updates | default slice) "notice" true }}
+    {{- with $notices }}
+    <aside class="update-notice" aria-labelledby="update-notice-h">
+      <h2 id="update-notice-h" class="update-notice__title">Updated</h2>
+      <ul>
+        {{- range sort . "date" "desc" }}
+        <li><time datetime="{{ time.Format "2006-01-02" .date }}">{{ time.Format site.Params.dateFormat .date }}</time>: {{ .note }}</li>
+        {{- end }}
+      </ul>
+    </aside>
+    {{- end }}
     {{- with .Params.inShort }}
     <aside class="in-short" aria-labelledby="in-short-h">
       <h2 id="in-short-h" class="in-short__title">In short</h2>

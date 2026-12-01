@@ -1,8 +1,11 @@
 ---
 title: "Securing AI Agents, Layer by Layer - Part 4: Proof of Possession"
 linkTitle: "Proof of Possession"
-lastChecked: 2026-11-18   # when the facts and statuses were last verified against the sources
+lastChecked: 2026-12-01   # when the facts and statuses were last verified against the sources
 updates:
+  - date: 2026-12-01
+    notice: true
+    note: "MCP now has an experimental DPoP extension. The core MCP specification still shows only bearer tokens, so the conclusion is the same."
   - date: 2026-11-19
     note: "Rewritten to be easier to read. The facts, examples and sources are the same."
 inShort:
@@ -10,7 +13,7 @@ inShort:
   - "DPoP or mutual TLS binds a token to a key, so a stolen token without the key is refused at the gateway."
   - "Neither stops a manipulated agent, which signs its own calls; that stays the PDP's job. The agent's key should come from its own workload identity."
 date: 2026-11-18T12:24:00Z
-lastmod: 2026-11-19
+lastmod: 2026-12-01
 draft: false
 weight: 4
 toc: true
@@ -185,7 +188,7 @@ In deployed systems today, this is mostly done with SPIFFE: "SPIFFE, the Secure 
 
 ## Where the standards stop
 
-- **MCP, as written, expects bearer tokens.** The authorization specification says that the "MCP client MUST use the Authorization request header field defined in OAuth 2.1 Section 5.1.1", and it shows the header as `Authorization: Bearer <access-token>`. It does not mention DPoP or mutual TLS. A DPoP-bound token is sent with the `DPoP` scheme instead. Using DPoP with MCP today is therefore an agreement between your agent, your authorization server and your gateway, and it goes beyond the letter of the specification. The WIMSE AIMS draft does recommend sender-constrained tokens for agents: "Access tokens may be sender-constrained to mitigate the risk of accidental token leakage or deliberate token theft, so that a token obtained by an attacker cannot be used without the corresponding key."
+- **MCP, as written, expects bearer tokens.** The authorization specification says that the "MCP client MUST use the Authorization request header field defined in OAuth 2.1 Section 5.1.1", and it shows the header as `Authorization: Bearer <access-token>`. It does not mention DPoP or mutual TLS. A DPoP-bound token is sent with the `DPoP` scheme instead. *Updated 1 December 2026:* MCP added a [DPoP Profile](https://github.com/modelcontextprotocol/ext-auth/blob/main/specification/experimental/dpop.mdx) as an experimental extension. It says that the extension "is OPTIONAL for MCP implementations", and an experimental extension comes with no promise that it will stay the same. Until it becomes stable, using DPoP with MCP is still an agreement between your agent, your authorization server and your gateway, but now there is a shared text to agree on. The WIMSE AIMS draft does recommend sender-constrained tokens for agents: "Access tokens may be sender-constrained to mitigate the risk of accidental token leakage or deliberate token theft, so that a token obtained by an attacker cannot be used without the corresponding key."
 - **The WIMSE documents are drafts.** The architecture, identifier, credential and proof documents are working group drafts, and the AIMS draft is at its first revisions.
 - **Whether the runtime deserves a key.** Binding a token to a key proves who holds the key. It does not prove that the software holding the key is the software you deployed. That second question is called attestation. The IETF's RATS architecture ([RFC 9334](https://www.rfc-editor.org/rfc/rfc9334.html), January 2023) describes it: "it is often useful for one end of a communication to know whether the other end is in an intended operating state." The WIMSE architecture notes that "A workload credential provisioning process may use attestation in addition to or instead of bootstrap credentials". However, these specifications do not say how a platform decides that an agent's runtime has earned its credential.
 
@@ -200,13 +203,13 @@ Whichever you choose, keep the private key out of the places where tokens leak: 
 
 ## Who proves what
 
-| Step | Building block | What it proves | Standard | Status (November 2026) |
+| Step | Building block | What it proves | Standard | Status (December 2026) |
 | --- | --- | --- | --- | --- |
 | 2, 4 | Authorization server | Binds the token to the agent's key | DPoP, or mutual TLS | RFC 9449, September 2023; RFC 8705, February 2020 |
 | 5 | Gateway (PEP) | The sender holds the key the token is bound to | DPoP | RFC 9449, September 2023 |
 | 9a–9d | MCP server | Its exchanged token is bound to its own key | DPoP with Token Exchange | RFC 9449 and RFC 8693 |
 | – | Agent runtime | Who the agent is, with a short-lived credential and key | WIMSE; SPIFFE in practice | WIMSE working group drafts; SPIFFE is open-source, outside the IETF |
-| – | MCP | Sending a DPoP-bound token | MCP authorization | No mention; revision 2026-07-28 shows only the Bearer scheme |
+| – | MCP | Sending a DPoP-bound token | MCP authorization; MCP DPoP Profile | Core revision 2026-07-28 shows only the Bearer scheme; the DPoP Profile is an experimental extension (December 2026) |
 
 ## Where this leaves the design
 
@@ -230,6 +233,7 @@ At the end of the first post, the agent was a client identifier and an entry in 
 - [RFC 9334: Remote ATtestation procedureS (RATS) Architecture](https://www.rfc-editor.org/rfc/rfc9334.html)
 - [Model Context Protocol, Authorization, revision 2026-07-28](https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization)
 - [Model Context Protocol, Authorization Security Considerations, revision 2026-07-28](https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization/security-considerations)
+- [Model Context Protocol, DPoP Profile for MCP (experimental extension)](https://github.com/modelcontextprotocol/ext-auth/blob/main/specification/experimental/dpop.mdx)
 - [Model Context Protocol, Streamable HTTP transport, revision 2026-07-28](https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http)
 - [IETF WIMSE working group documents](https://datatracker.ietf.org/wg/wimse/documents/)
 - [WIMSE Architecture, draft-ietf-wimse-arch-09](https://datatracker.ietf.org/doc/draft-ietf-wimse-arch/)
