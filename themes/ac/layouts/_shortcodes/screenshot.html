@@ -1,0 +1,8 @@
+{{- /* A screenshot with a caption. Params: src (under static/, e.g. /images/posts/x.png), alt, caption,
+       width and height (optional, in pixels: they keep the page from jumping while the image loads). */ -}}
+<figure class="screenshot">
+  <a href="{{ .Get "src" | relURL }}"><img src="{{ .Get "src" | relURL }}" alt="{{ .Get "alt" }}" loading="lazy"{{ with .Get "width" }} width="{{ . }}"{{ end }}{{ with .Get "height" }} height="{{ . }}"{{ end }}></a>
+  {{- with .Get "caption" }}
+  <figcaption>{{ . }}</figcaption>
+  {{- end }}
+</figure>
